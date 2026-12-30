@@ -1,0 +1,11 @@
+<!-- Trust system and user-installed CAs. Cleartext HTTP is enforced per-host in code (Config.isCleartextAllowed)
+     across all native requests, WebView subresources, and service worker requests so local IPs/LAN names work
+     while public hosts can never use plain HTTP. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="true">
+    <trust-anchors>
+      <certificates src="system"/>
+      <certificates src="user"/>
+    </trust-anchors>
+  </base-config>
+</network-security-config>

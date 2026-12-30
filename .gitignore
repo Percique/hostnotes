@@ -1,0 +1,16 @@
+node_modules/
+web/dist/
+web/custom/
+data/
+.env
+.DS_Store
+
+# Android build artifacts and signing keys
+android/out/
+sign.jks
+*.apk
+*.jks
+
+# Raycast extension build artifacts
+raycast/node_modules/
+raycast/dist/

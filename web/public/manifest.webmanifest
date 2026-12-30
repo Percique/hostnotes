@@ -1,0 +1,13 @@
+{
+  "name": "Hostnotes",
+  "short_name": "Hostnotes",
+  "lang": "en",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fefefd",
+  "theme_color": "#fcfcfb",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

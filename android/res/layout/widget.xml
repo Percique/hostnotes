@@ -1,0 +1,91 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:clipToOutline="true">
+
+  <LinearLayout
+      android:id="@+id/header"
+      android:layout_width="match_parent"
+      android:layout_height="44dp"
+      android:orientation="horizontal"
+      android:gravity="center_vertical"
+      android:paddingStart="14dp"
+      android:paddingEnd="10dp">
+
+    <ImageView
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:src="@drawable/dot_accent"
+        android:importantForAccessibility="no"/>
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:text="@string/app_name"
+        android:textColor="@color/text"
+        android:textSize="15sp"
+        android:fontFamily="sans-serif-medium"
+        android:singleLine="true"
+        android:ellipsize="end"/>
+
+    <ImageButton
+        android:id="@+id/btn_search"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/widget_btn"
+        android:src="@drawable/ic_search"
+        android:scaleType="centerInside"
+        android:contentDescription="@string/shortcut_search"/>
+
+    <ImageButton
+        android:id="@+id/btn_add"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/widget_btn"
+        android:src="@drawable/ic_plus"
+        android:scaleType="centerInside"
+        android:contentDescription="@string/shortcut_capture"/>
+  </LinearLayout>
+
+  <ImageView
+      android:layout_width="match_parent"
+      android:layout_height="1px"
+      android:background="@color/line"
+      android:importantForAccessibility="no"/>
+
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1">
+
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:divider="@color/line"
+        android:dividerHeight="1px"
+        android:paddingTop="2dp"
+        android:paddingBottom="4dp"
+        android:clipToPadding="false"
+        android:scrollbars="none"/>
+
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:padding="16dp"
+        android:text="@string/widget_connect"
+        android:textColor="@color/muted"
+        android:textSize="14sp"
+        android:visibility="gone"/>
+  </FrameLayout>
+</LinearLayout>

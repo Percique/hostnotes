@@ -1,0 +1,12 @@
+<resources>
+  <color name="surface">#232225</color>
+  <color name="sheet_bg">#272629</color>
+  <color name="chip_bg">#333237</color>
+  <color name="text">#DDDBDF</color>
+  <color name="muted">#9B99A1</color>
+  <color name="faint">#77757D</color>
+  <color name="line">#37363A</color>
+  <color name="accent">#EA6962</color>
+  <color name="accent_text">#F58A83</color>
+  <color name="warn_bg">#4A3134</color>
+</resources>

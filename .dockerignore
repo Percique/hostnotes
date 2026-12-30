@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.DS_Store
+node_modules
+data
+web/dist
+test
+android
+raycast
+*.apk
+*.jks
+sign.jks
+docs

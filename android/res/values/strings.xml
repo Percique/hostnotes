@@ -1,0 +1,124 @@
+<resources>
+  <string name="app_name">Hostnotes</string>
+  <string name="process_text_label">Save to Hostnotes</string>
+  <string name="tile_label">Quick note</string>
+  <string name="widget_desc">Recent notes and quick capture</string>
+  <string name="shortcut_new">New note</string>
+  <string name="shortcut_capture">Quick note</string>
+  <string name="shortcut_search">Search</string>
+
+  <!-- Connect screen -->
+  <string name="connect_title">Connect to your server</string>
+  <string name="connect_subtitle">Enter the address of your Hostnotes server.</string>
+  <string name="connect_hint">notes.example.com</string>
+  <string name="connect_button">Connect</string>
+  <string name="connect_connecting">Connecting…</string>
+  <string name="connect_share_hint">Connect to a server to finish saving your note.</string>
+  <string name="connect_err_invalid">Enter a valid server address, like notes.example.com.</string>
+  <string name="connect_err_https_required">HTTPS is required for public hosts. Use https:// or a local network address.</string>
+  <string name="connect_err_unreachable">Server is not reachable. Check that you are on your home network or VPN, and verify the address.</string>
+  <string name="connect_err_cert">Could not verify the server certificate. Check the address or install your CA certificate in Android settings.</string>
+  <string name="connect_err_not_hostnotes">This address is not a Hostnotes server.</string>
+  <string name="connect_err_http">Server returned HTTP %1$d. Check that Hostnotes is running.</string>
+  <string name="http_confirm_title">Unencrypted connection</string>
+  <string name="http_confirm_message">This connection is not encrypted, and offline mode will not work.</string>
+  <string name="http_confirm_continue">Continue</string>
+
+  <!-- Main / Offline / Change server -->
+  <string name="offline_title">Offline</string>
+  <string name="offline_body">Your Hostnotes server is not reachable. Check your home network or VPN.</string>
+  <string name="offline_cert_title">Certificate error</string>
+  <string name="offline_cert_body">Could not verify the server certificate. Check your server TLS setup or user CA certificates.</string>
+  <string name="offline_connecting">Connecting…</string>
+  <string name="action_retry">Retry</string>
+  <string name="action_quick_note">Quick note</string>
+  <string name="action_change_server">Change server</string>
+  <string name="action_cancel">Cancel</string>
+  <string name="action_stay">Stay</string>
+  <string name="action_discard">Discard</string>
+  <string name="action_delete">Delete</string>
+  <string name="action_save">Save</string>
+  <string name="action_remove">Remove</string>
+  <string name="action_share">Share</string>
+  <string name="action_choose_file">Choose file</string>
+  <string name="clear_folder_desc">Clear folder</string>
+  <string name="toast_downloading">Downloading: open the file from notifications</string>
+  <string name="toast_add_widget_manual">Long-press your home screen, then open Widgets and add Hostnotes</string>
+  <string name="change_server_title">Change server?</string>
+  <string name="change_server_body">Disconnect from %1$s and clear local cookies, offline data, and caches?</string>
+  <plurals name="change_server_queue">
+    <item quantity="one">Disconnect from %1$s? You have %2$d note waiting to sync. It will stay on this device until you reconnect to this server.</item>
+    <item quantity="other">Disconnect from %1$s? You have %2$d notes waiting to sync. They will stay on this device until you reconnect to this server.</item>
+  </plurals>
+
+  <!-- Capture sheet -->
+  <string name="capture_title">Quick note</string>
+  <string name="capture_failed_title">Note not sent</string>
+  <string name="capture_text_hint">Write a note…</string>
+  <string name="capture_folder_hint">Folder (optional)</string>
+  <string name="capture_loading_photos">Loading photos…</string>
+  <string name="capture_rejected_prefix">Server rejected this note: %1$s</string>
+  <string name="capture_rejected_fallback">validation error</string>
+  <plurals name="capture_photos_count">
+    <item quantity="one">%d photo</item>
+    <item quantity="other">%d photos</item>
+  </plurals>
+  <string name="toast_max_photos">Up to 10 photos can be attached</string>
+  <string name="toast_photo_too_large">Skipped a photo larger than 50 MB</string>
+  <string name="toast_photo_read_failed">Could not read some photos</string>
+  <string name="toast_text_too_long">Note is too long (maximum 200,000 characters)</string>
+  <string name="toast_save_failed">Could not save note</string>
+  <string name="toast_saved">Saved</string>
+  <string name="toast_saved_offline">Saved, will sync when online</string>
+  <string name="toast_not_sent">Not sent: %1$s</string>
+  <string name="discard_title">Discard note?</string>
+  <string name="discard_text_body">Your text will be lost.</string>
+  <string name="discard_photo_body">Attached photos will not be saved.</string>
+  <string name="delete_queued_title">Delete queued note?</string>
+  <string name="delete_queued_body">It has not been sent to the server and will be removed from this device.</string>
+  <string name="photo_default_title">Photo</string>
+  <plurals name="capture_other_server_banner">
+    <item quantity="one">%1$d note is waiting to sync for another server (%2$s).</item>
+    <item quantity="other">%1$d notes are waiting to sync for another server (%2$s).</item>
+  </plurals>
+  <plurals name="capture_other_servers_banner">
+    <item quantity="one">%1$d note is waiting to sync for another server.</item>
+    <item quantity="other">%1$d notes are waiting to sync for other servers.</item>
+  </plurals>
+
+  <!-- Queue notifications -->
+  <string name="notif_channel_queue">Waiting to sync</string>
+  <plurals name="notif_auth_body">
+    <item quantity="one">Sign in to Hostnotes to send %d note</item>
+    <item quantity="other">Sign in to Hostnotes to send %d notes</item>
+  </plurals>
+  <plurals name="notif_failed_title">
+    <item quantity="one">Note could not be sent</item>
+    <item quantity="other">%d notes could not be sent</item>
+  </plurals>
+  <string name="notif_failed_body">%1$s. Tap to edit.</string>
+  <string name="notif_rejected_default">Rejected by server</string>
+  <string name="notif_other_server_title">Waiting to sync</string>
+  <plurals name="notif_other_server_single">
+    <item quantity="one">%1$d note is waiting for %2$s. Tap to switch back.</item>
+    <item quantity="other">%1$d notes are waiting for %2$s. Tap to switch back.</item>
+  </plurals>
+  <plurals name="notif_other_server_multi">
+    <item quantity="one">%1$d note is waiting for another server.</item>
+    <item quantity="other">%1$d notes are waiting for other servers.</item>
+  </plurals>
+
+  <!-- Widget and dates -->
+  <string name="widget_connect">Connect to a server</string>
+  <string name="widget_sign_in">Sign in to view notes</string>
+  <string name="widget_empty">No notes yet</string>
+  <string name="untitled">Untitled</string>
+  <string name="date_just_now">Just now</string>
+  <string name="date_yesterday">Yesterday</string>
+  <string name="preview_note_1">Weekend in Lisbon</string>
+  <string name="preview_meta_1">14:20</string>
+  <string name="preview_folder_1"> · Trips/2026</string>
+  <string name="preview_note_2">Grocery list</string>
+  <string name="preview_meta_2">Yesterday</string>
+  <string name="preview_folder_2"> · Home</string>
+</resources>

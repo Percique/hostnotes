@@ -1,0 +1,86 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "hostnotes",
+  "title": "Hostnotes",
+  "description": "Quickly capture Markdown notes to your Hostnotes server with an offline queue",
+  "icon": "icon.png",
+  "author": "percique",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity"
+  ],
+  "license": "MIT",
+  "preferences": [
+    {
+      "name": "serverUrl",
+      "type": "textfield",
+      "required": true,
+      "title": "Server URL",
+      "description": "URL of your Hostnotes server (HTTPS required for public hosts)",
+      "placeholder": "https://notes.example.com"
+    },
+    {
+      "name": "token",
+      "type": "password",
+      "required": true,
+      "title": "API Token",
+      "description": "Create with `npm run token -- create raycast capture`",
+      "placeholder": "Paste your capture token"
+    }
+  ],
+  "commands": [
+    {
+      "name": "quick-note",
+      "title": "Quick Note",
+      "description": "Send a note immediately or save it to the offline queue",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "text",
+          "placeholder": "Note text",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "folder",
+          "placeholder": "Folder (optional)",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "new-note",
+      "title": "New Note",
+      "description": "Open a Markdown form with drafts to capture a note",
+      "mode": "view"
+    },
+    {
+      "name": "flush-queue",
+      "title": "Sync Waiting Notes",
+      "description": "Send notes waiting in the offline queue to the server",
+      "mode": "no-view",
+      "interval": "10m"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.18.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "test": "node --experimental-default-type=module --test test/*.test.ts"
+  }
+}

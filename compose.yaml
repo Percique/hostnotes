@@ -1,0 +1,16 @@
+services:
+  hostnotes:
+    build: .
+    restart: unless-stopped
+    init: true
+    # Binds to localhost only. Expose externally through an HTTPS reverse proxy or Tailscale.
+    ports: ["127.0.0.1:4321:4321"]
+    volumes: ["./data:/data", "index:/index"]
+    # Behind an HTTPS reverse proxy, enable:
+    # environment:
+    #   TRUST_PROXY: "1"
+    #   SECURE_COOKIE: "1"
+
+volumes:
+  # Keep the SQLite search index in a Docker volume (bind-mounted folders on macOS can corrupt SQLite).
+  index:
