@@ -40,7 +40,6 @@ const P: Record<string, ReactNode> = {
   indent: <path d="M4 7h16M11 12h9M11 17h9M4 11.5 7.5 14.5 4 17.5" />,
   outdent: <path d="M4 7h16M11 12h9M11 17h9M7.5 11.5 4 14.5 7.5 17.5" />,
   link: <path d="M10 14a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66L11.4 6.94M14 10a4 4 0 0 0-5.66 0l-2.83 2.83a4 4 0 0 0 5.66 5.66l1.42-1.42" />,
-  tag: <path d="M9.5 4 7.5 20M16.5 4l-2 16M4.5 9.5h15M3.5 14.5h15" />,
   keyboardDown: <><rect x="3" y="5" width="18" height="10" rx="2.2" /><path d="M7 9h.01M10.5 9h.01M14 9h.01M17 9h.01M8.5 12h7M9.5 18.5 12 21l2.5-2.5" /></>,
   share: <path d="M12 4v11M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />,
   copy: <><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" /></>,
@@ -76,7 +75,7 @@ export const Icon = ({ name, size = 20 }: { name: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[name]}</svg>
 );
 
-/** Soft-filled folder icon in the style of Craft Docs (colored SVG or emoji). */
+/** Soft-filled folder icon (colored SVG or emoji). */
 export const FolderIcon = ({
   icon,
   color,

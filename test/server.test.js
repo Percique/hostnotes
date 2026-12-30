@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { parseHead, parseNote } from '../shared/parse.js';
 import { createApp } from '../server/app.js';
-import { folderTag, importFolder } from '../server/import.js';
+import { importFolder, targetFolder } from '../server/import.js';
 import { Store } from '../server/store.js';
 
 const tmp = (t) => {
@@ -109,7 +109,7 @@ test('search: Russian stemming, yo folding, quotes, and special characters', (t)
   s.close();
 });
 
-test('import: title, attachments, tags, and idempotency', (t) => {
+test('import: title, attachments, front matter, and idempotency', (t) => {
   const src = tmp(t);
   const d = path.join(tmp(t), 'data');
   fs.mkdirSync(path.join(src, 'files'));
@@ -126,7 +126,8 @@ test('import: title, attachments, tags, and idempotency', (t) => {
   assert.equal(importFolder(src, d).skipped, 2);
   const s = new Store(d);
   const n = s.get(s.list().find((x) => x.title === 'Project').id);
-  assert.deepEqual(n.tags, ['work', 'plan']);
+  assert.deepEqual(n.tags, []);
+  assert.match(fs.readFileSync(path.join(d, 'notes/Project.md'), 'utf8'), /\ntags: \[work, plan\]\n/);
   assert.equal(new Date(n.created).getUTCFullYear(), 2024);
   assert.equal(n.body.match(/\.\.\/assets\//g).length, 2);
   assert.equal(before, fs.readFileSync(path.join(src, 'Project.md'), 'utf8'));
@@ -194,35 +195,42 @@ test('parseNote and parseHead: inline backticks and fenced code blocks', () => {
   assert.deepEqual(head, { title: full.title, preview: full.preview });
 });
 
-test('import: folder tags, unlinked files, and legacy idempotency', (t) => {
-  assert.equal(folderTag('06-Archive/Acme/Meetings'), '#Archive/Acme/Meetings');
-  assert.equal(folderTag('03-Projects/My folder '), '#Projects/My folder#');
-  assert.equal(folderTag('.'), '');
+test('import: real folders, --flat, and unlinked files', (t) => {
+  assert.equal(targetFolder('.'), '');
+  assert.equal(targetFolder('Work/Trip: plans.'), 'Work/Trip plans');
+  assert.equal(targetFolder('Inbox/From Bear.textbundle'), 'Inbox');
+  assert.equal(targetFolder('1/2/3/4/5/6/7/8/9/10'), '1/2/3/4/5/6/7/8');
+
   const src = tmp(t);
   const d = path.join(tmp(t), 'data');
-  fs.mkdirSync(path.join(src, '02-Meetings/Acme Corp'), { recursive: true });
-  fs.writeFileSync(path.join(src, '02-Meetings/Acme Corp/Sync.md'), 'notes');
-  fs.writeFileSync(path.join(src, '02-Meetings/plan.pdf'), 'pdf');
-  const r = importFolder(src, d, { folderTags: true, allFiles: true });
-  assert.deepEqual([r.imported, r.unlinked, r.failed.length], [1, 1, 0]);
-  assert.equal(importFolder(src, d, { folderTags: true, allFiles: true }).skipped, 1);
+  fs.mkdirSync(path.join(src, 'Meetings/Acme Corp'), { recursive: true });
+  fs.mkdirSync(path.join(src, 'Meetings/Old.textbundle'));
+  fs.writeFileSync(path.join(src, 'Meetings/Acme Corp/Sync.md'), 'notes, see [[Top]]');
+  fs.writeFileSync(path.join(src, 'Meetings/Old.textbundle/text.md'), '# Old\nbear');
+  fs.writeFileSync(path.join(src, 'Meetings/plan.pdf'), 'pdf');
+  fs.writeFileSync(path.join(src, 'Top.md'), 'first note');
+
+  // A folder that already exists in another letter case is reused.
+  const before = new Store(d);
+  before.createFolder('meetings');
+  before.close();
+
+  const r = importFolder(src, d, { allFiles: true });
+  assert.deepEqual([r.imported, r.unlinked, r.failed.length], [3, 1, 0]);
+  assert.equal(importFolder(src, d, { allFiles: true }).skipped, 3);
   const s = new Store(d);
-  assert.equal(s.list().length, 2);
-  assert.deepEqual(s.list().find((n) => n.title === 'Sync').tags, ['Meetings/Acme Corp']);
-  assert.match(s.get(s.list().find((n) => n.title !== 'Sync').id).body, /\[plan\.pdf\]\(\.\.\/assets\/[0-9a-f]{12}-plan\.pdf\)/);
+  const folders = Object.fromEntries(s.list().map((n) => [n.title, n.folder]));
+  assert.deepEqual(folders, { Sync: 'meetings/Acme Corp', Old: 'meetings', Top: '', 'Unlinked files': '' });
+  assert.match(s.get(s.list().find((n) => n.title === 'Unlinked files').id).body, /\[plan\.pdf\]\(\.\.\/assets\/[0-9a-f]{12}-plan\.pdf\)/);
   s.close();
 
-  // Re-import idempotency when a previous release generated legacy Russian index note title.
-  const dLegacy = path.join(tmp(t), 'data-legacy');
-  const sl = new Store(dLegacy);
-  sl.create({ id: 'i000000000000000000000001', body: '# Файлы без заметок\n\n- [plan.pdf](../assets/x.pdf)\n' });
-  sl.close();
-  importFolder(src, dLegacy, { folderTags: true, allFiles: true });
-  const sl2 = new Store(dLegacy);
-  assert.equal(sl2.list().filter((n) => n.title === 'Unlinked files' || n.title === 'Файлы без заметок').length, 1);
-  sl2.close();
+  const flat = path.join(tmp(t), 'data');
+  importFolder(src, flat, { flat: true });
+  const f = new Store(flat);
+  assert.deepEqual(f.listFolders(), []);
+  assert.equal(f.list().length, 3);
+  f.close();
 });
-
 test('Unicode NFD filename normalization does not lose notes', (t) => {
   const s = new Store(tmp(t));
   fs.writeFileSync(path.join(s.notesDir, 'Чай'.normalize('NFD') + '.md'), '# Чай\nold');

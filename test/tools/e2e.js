@@ -1805,7 +1805,7 @@ await mStep('mobile touch blocks: slash menu above keyboard, long-press drag + a
 await mStep('mobile Folders, Account sheet, empty Trash, touch targets >=44px, and themes', async () => {
   await mPage.locator('.bottom-tab', { hasText: 'Folders' }).tap();
   await mPage.waitForTimeout(280);
-  await mPage.locator('a[href="/notes.apk"]', { hasText: 'Install app' }).waitFor();
+  await mPage.locator('a[href$="/releases/latest/download/hostnotes.apk"]', { hasText: 'Install app' }).waitFor();
 
   // Open mobile Account sheet and verify >=44px touch targets.
   await mPage.locator('.tags-scroll').evaluate((e) => { e.scrollTop = e.scrollHeight; });
@@ -1904,7 +1904,7 @@ await mStep('Android native bridge (window.Native): ready, theme, share, APK upd
   await nPage.waitForTimeout(250);
 
   // APK update banner when version() < APK_VERSION; dismiss after verifying so bottom controls stay clear.
-  await nPage.locator('.apk-banner a[href="/notes.apk"]').waitFor();
+  await nPage.locator('.apk-banner a[href$="/releases/latest/download/hostnotes.apk"]').waitFor();
   await nPage.locator('.apk-banner button[aria-label="Dismiss update"]').tap();
   await nPage.waitForTimeout(150);
 

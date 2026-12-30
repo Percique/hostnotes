@@ -80,7 +80,7 @@ export function usePullToSearch(
       }
 
       if (e.cancelable) e.preventDefault();
-      // Smooth pull resistance like in Bear.
+      // Smooth pull resistance.
       const raw = dy * 0.54;
       pull = raw <= THRESHOLD ? raw : THRESHOLD + (raw - THRESHOLD) * 0.42;
       pull = Math.min(MAX_PULL, pull);

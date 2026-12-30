@@ -42,8 +42,7 @@ SITE=http://localhost:4321 ./build.sh --debug
 
 `build.sh` chooses the signing key in this order:
 1. `HOSTNOTES_KEYSTORE` and `HOSTNOTES_KEYSTORE_PASSWORD` environment variables (optional `HOSTNOTES_KEY_ALIAS`, auto-detected otherwise).
-2. `./sign.jks` with macOS keychain item `notes-app-sign`, if both exist.
-3. Fallback: generates a local debug keystore at `out/debug.keystore` and prints a note.
+2. Fallback: generates a local debug keystore at `out/debug.keystore` and prints a note.
 
 ### Install via ADB
 

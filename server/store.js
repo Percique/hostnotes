@@ -857,6 +857,11 @@ export class Store extends EventEmitter {
     return cur;
   }
 
+  /** Absolute directory for a folder path, created if needed; an existing folder in another letter case is reused. */
+  folderDir(rawFolder) {
+    return this.#ensureFolderDir(this.#matchFolderCase(this.#parseFolder(rawFolder, { allowRoot: true }))).dir;
+  }
+
   capture({ text, folder = '', id } = {}) {
     const targetFolder = this.#parseFolder(folder, { allowRoot: true });
     if (id) {

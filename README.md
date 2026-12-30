@@ -142,13 +142,6 @@ Everything lives in `data/`:
 
 Upgrading on the same origin preserves existing notes, sessions, tokens, asset caches, and any queued offline edits in IndexedDB.
 
-- **Upgrading from a password-only install**: Existing sessions stay valid. On your next sign-in, Hostnotes prompts you to choose a username to pair with your existing password.
-- **Migrating legacy folder tags**: If you previously imported notes using `--folder-tags`, you can convert trailing folder tags into real folders on disk (stop the server before running `--apply`):
-  ```sh
-  npm run migrate-folders              # dry run (prints planned moves as JSON)
-  npm run migrate-folders -- --apply   # moves files and updates front matter safely
-  ```
-
 ## Importing from Bear and Obsidian
 
 - **Bear**: Export notes as Markdown or `.textbundle`. Extract `.bear2bk` and `.textpack` archives first.
@@ -161,10 +154,10 @@ npm run import -- "/path/to/export"
 
 Options:
 
-- `--folder-tags`: Convert source subdirectories into nested `#folder/subfolder` tags.
+- `--flat`: Put every note in the root instead of recreating the source folders.
 - `--all-files`: Collect unreferenced non-Markdown files into an `Unlinked files` note.
 
-Source files are never modified. Re-running the importer skips notes that were already imported.
+Folders, attachments, `[[links]]`, and YAML front matter are kept. Source files are never modified. Re-running the importer skips notes that were already imported.
 
 ## API tokens
 

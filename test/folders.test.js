@@ -1,19 +1,12 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { parseHead, parseNote } from '../shared/parse.js';
 import { createApp } from '../server/app.js';
-import { parseFile, serializeFile } from '../server/files.js';
-import { migrateFolders } from '../server/migrate-folders.js';
 import { Store } from '../server/store.js';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const migrateCli = path.join(root, 'server', 'migrate-folders.js');
 
 const tmp = (t) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'shn-fld-'));
@@ -378,113 +371,4 @@ test('SSE: emits {type:"folders"} when folders are created or removed inside and
   }
   assert.ok(events.some((e) => e.type === 'folders'));
   assert.equal(app.store.listFolders().some((f) => f.path === 'ExternalEmpty'), false);
-});
-
-test('migration server/migrate-folders.js: dry-run, --apply, metadata preservation, multiTag, inlineOnly, and idempotency', (t) => {
-  const d = tmp(t);
-  const notesDir = path.join(d, 'notes');
-  fs.mkdirSync(notesDir, { recursive: true });
-
-  const ts1 = Date.parse('2024-03-10T12:00:00.000Z');
-  const ts2 = Date.parse('2025-05-01T08:30:00.000Z');
-
-  // 1. Imported note with a single folder tag containing "_" and "-".
-  fs.writeFileSync(path.join(notesDir, 'Project.md'), serializeFile(
-    { id: 'note-11111111', created: ts1, updated: ts2, pinned: true, extra: 'author: Alice' },
-    '# Project\n\nBody text with #inline\n\n#Projects/my_app/sub-dir\n',
-  ));
-
-  // 2. Multiple tags on the last line (last one is a folder tag with spaces; others stay in the body).
-  fs.writeFileSync(path.join(notesDir, 'Sync.md'), serializeFile(
-    { id: 'note-22222222', created: ts1, updated: ts2, pinned: false, extra: '' },
-    '# Sync\n\nReviewed roadmap.\n\n#work #important #Meetings/Acme Corp#\n',
-  ));
-
-  // 3. Inline-only tags -> stays in root untouched and reported under inlineOnly.
-  const inlineRaw = serializeFile(
-    { id: 'note-33333333', created: ts1, updated: ts2, pinned: false, extra: '' },
-    '# Idea\n\nAn #idea right inside the paragraph.\n',
-  );
-  fs.writeFileSync(path.join(notesDir, 'Idea.md'), inlineRaw);
-
-  // 4. No tags at all -> untouched.
-  const plainRaw = serializeFile(
-    { id: 'note-44444444', created: ts1, updated: ts2, pinned: false, extra: '' },
-    '# Journal\n\nPlain text.\n',
-  );
-  fs.writeFileSync(path.join(notesDir, 'Journal.md'), plainRaw);
-
-  // 5. #tag inside fenced code block at the end -> untouched.
-  const codeRaw = serializeFile(
-    { id: 'note-55555555', created: ts1, updated: ts2, pinned: false, extra: '' },
-    '# Code\n\n```sh\n#comment\n```\n',
-  );
-  fs.writeFileSync(path.join(notesDir, 'Code.md'), codeRaw);
-
-  // 6. Existing same-name file in target folder must not be overwritten.
-  fs.mkdirSync(path.join(notesDir, 'Meetings', 'Acme Corp'), { recursive: true });
-  const existingSubRaw = serializeFile(
-    { id: 'note-66666666', created: ts1, updated: ts2, pinned: false, extra: '' },
-    '# Sync\n\nAlready in the folder.\n',
-  );
-  fs.writeFileSync(path.join(notesDir, 'Meetings', 'Acme Corp', 'Sync.md'), existingSubRaw);
-
-  // DRY RUN via CLI (does not change files).
-  const dryOut = execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', migrateCli], {
-    env: { ...process.env, DATA_DIR: d },
-    encoding: 'utf8',
-  });
-  const dry = JSON.parse(dryOut);
-  assert.deepEqual(dry.moves, [
-    { file: 'Project.md', folder: 'Projects/my app/sub-dir', removedTag: '#Projects/my_app/sub-dir' },
-    { file: 'Sync.md', folder: 'Meetings/Acme Corp', removedTag: '#Meetings/Acme Corp#' },
-  ]);
-  assert.deepEqual(dry.multiTag, ['Sync.md']);
-  assert.deepEqual(dry.inlineOnly, ['Idea.md']);
-  assert.deepEqual(dry.unchanged.sort(), ['Code.md', 'Idea.md', 'Journal.md', 'Meetings/Acme Corp/Sync.md'].sort());
-  assert.equal(fs.existsSync(path.join(notesDir, 'Project.md')), true);
-  assert.equal(fs.existsSync(path.join(notesDir, 'Projects')), false);
-
-  // APPLY via CLI.
-  const applyOut = execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', migrateCli, '--apply'], {
-    env: { ...process.env, DATA_DIR: d },
-    encoding: 'utf8',
-  });
-  const applied = JSON.parse(applyOut);
-  assert.equal(applied.moves.length, 2);
-
-  // Verify moved files, bodies, and metadata (collision gets "Sync 2.md", original preserved).
-  const pFile = parseFile(fs.readFileSync(path.join(notesDir, 'Projects', 'my app', 'sub-dir', 'Project.md'), 'utf8'));
-  assert.equal(pFile.body, '# Project\n\nBody text with #inline\n');
-  assert.equal(pFile.meta.id, 'note-11111111');
-  assert.equal(pFile.meta.created, ts1);
-  assert.equal(pFile.meta.updated, ts2);
-  assert.equal(pFile.meta.pinned, true);
-  assert.equal(pFile.meta.extra, 'author: Alice');
-
-  assert.equal(fs.readFileSync(path.join(notesDir, 'Meetings', 'Acme Corp', 'Sync.md'), 'utf8'), existingSubRaw);
-  const mFile = parseFile(fs.readFileSync(path.join(notesDir, 'Meetings', 'Acme Corp', 'Sync 2.md'), 'utf8'));
-  assert.equal(mFile.body, '# Sync\n\nReviewed roadmap.\n\n#work #important\n');
-  assert.equal(mFile.meta.id, 'note-22222222');
-
-  // Untouched files did not change by a single byte.
-  assert.equal(fs.readFileSync(path.join(notesDir, 'Idea.md'), 'utf8'), inlineRaw);
-  assert.equal(fs.readFileSync(path.join(notesDir, 'Journal.md'), 'utf8'), plainRaw);
-  assert.equal(fs.readFileSync(path.join(notesDir, 'Code.md'), 'utf8'), codeRaw);
-
-  // Idempotency: second --apply makes 0 moves and leaves "Sync 2.md" in place.
-  const second = migrateFolders(d, { apply: true });
-  assert.deepEqual(second.moves, []);
-  assert.equal(second.unchanged.length, 6);
-  assert.equal(fs.existsSync(path.join(notesDir, 'Meetings', 'Acme Corp', 'Sync 2.md')), true);
-
-  // Store sees all 6 notes with correct folders and metadata.
-  const s = new Store(d);
-  assert.equal(s.list().length, 6);
-  assert.equal(s.get('note-11111111').folder, 'Projects/my app/sub-dir');
-  assert.equal(s.get('note-11111111').pinned, true);
-  assert.equal(s.get('note-22222222').folder, 'Meetings/Acme Corp');
-  assert.equal(s.get('note-66666666').folder, 'Meetings/Acme Corp');
-  assert.equal(s.get('note-33333333').folder, '');
-  s.close();
 });

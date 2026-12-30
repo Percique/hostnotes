@@ -250,14 +250,14 @@ try {
     assert.ok(dbStats.bodies >= 2000, `IDB bodies < 2000: ${dbStats.bodies}`);
     assert.ok(dbStats.folders >= 5, `folders not synced: ${dbStats.folders}`);
 
-    // Verify /api/*, /mcp, and /notes.apk are never stored in Cache API.
+    // Verify /api/* and /mcp are never stored in Cache API.
     const badCacheUrls = await page.evaluate(async () => {
       const bad = [];
       for (const name of await caches.keys()) {
         const c = await caches.open(name);
         for (const req of await c.keys()) {
           const p = new URL(req.url).pathname;
-          if (p.startsWith('/api/') || p === '/mcp' || p === '/notes.apk') bad.push(p);
+          if (p.startsWith('/api/') || p === '/mcp') bad.push(p);
         }
       }
       return bad;

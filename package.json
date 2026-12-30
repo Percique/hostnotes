@@ -19,8 +19,7 @@
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
     "import": "node --disable-warning=ExperimentalWarning server/import.js",
     "password": "node --disable-warning=ExperimentalWarning server/password.js",
-    "token": "node --disable-warning=ExperimentalWarning server/token.js",
-    "migrate-folders": "node --disable-warning=ExperimentalWarning server/migrate-folders.js"
+    "token": "node --disable-warning=ExperimentalWarning server/token.js"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.2",

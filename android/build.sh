@@ -106,8 +106,6 @@ if [ -n "${HOSTNOTES_KEYSTORE:-}" ]; then
   [ -f "$HOSTNOTES_KEYSTORE" ] || die "HOSTNOTES_KEYSTORE file does not exist: $HOSTNOTES_KEYSTORE"
   [ -n "${HOSTNOTES_KEYSTORE_PASSWORD:-}" ] || die "HOSTNOTES_KEYSTORE is set, so HOSTNOTES_KEYSTORE_PASSWORD must also be set."
   KP="$HOSTNOTES_KEYSTORE_PASSWORD" sign_with "$HOSTNOTES_KEYSTORE"
-elif [ -f ./sign.jks ] && command -v security >/dev/null 2>&1 && security find-generic-password -s notes-app-sign >/dev/null 2>&1; then
-  KP="$(security find-generic-password -s notes-app-sign -w)" sign_with ./sign.jks
 else
   DEBUG_KS=out/debug.keystore
   if [ ! -f "$DEBUG_KS" ]; then

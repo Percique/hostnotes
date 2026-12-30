@@ -1,32 +1,19 @@
-// npm run import -- "/path/to/folder" [--dry] [--folder-tags] [--all-files]
+// npm run import -- "/path/to/folder" [--dry] [--flat] [--all-files]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseNote } from '../shared/parse.js';
-import { freePath, parseFile, safeName, serializeFile, sha, walk, writeAtomic } from './files.js';
+import { freePath, MAX_FOLDER_DEPTH, parseFile, safeName, serializeFile, sha, walk, writeAtomic } from './files.js';
 import { Store } from './store.js';
 
-const LEGACY_UNTITLED_NAMES = new Set(['untitled', 'без названия']);
-const LEGACY_LOOSE_TITLES = new Set(['Unlinked files', 'Файлы без заметок']);
-
-const listValue = (yaml, key) => {
-  const m = new RegExp(`^${key}:[ \\t]*(.*)((?:\\n[ \\t]*-[ \\t]+.*)*)`, 'mi').exec(yaml);
-  if (!m) return [];
-  const inline = m[1].replace(/^\[|\]$/g, '').split(',');
-  const block = m[2].split('\n').map((l) => l.replace(/^\s*-\s+/, ''));
-  return [...inline, ...block].map((s) => s.trim().replace(/^["'#]+|["']+$/g, '')).filter(Boolean);
-};
-
-/** "06-Archive/Work/Meetings" -> "#Archive/Work/Meetings": strips leading sort numbers. */
-export function folderTag(dir) {
-  const parts = dir.normalize('NFC').split(path.sep).filter((p) => p && !/\.textbundle$/i.test(p))
-    .map((p) => p.replace(/^\d+[-_. ]+(?=\D)/, '').replace(/[#/]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const tag = parts.join('/');
-  if (!/\p{L}/u.test(tag)) return '';
-  return / /.test(tag) ? `#${tag.replace(/^[^\p{L}\p{N}]+/u, '')}#` : `#${tag.replace(/[^\p{L}\p{N}_/-]+/gu, '-')}`;
+/** Source directory -> note folder: names follow the same rules as folders created in the app. */
+export function targetFolder(dir) {
+  return dir.normalize('NFC').split(path.sep)
+    .filter((p) => p && p !== '.' && !/\.textbundle$/i.test(p))
+    .map(safeName).slice(0, MAX_FOLDER_DEPTH).join('/');
 }
 
-export function importFolder(source, dataDir, { dry = false, folderTags = false, allFiles = false } = {}) {
+export function importFolder(source, dataDir, { dry = false, flat = false, allFiles = false } = {}) {
   const src = fs.realpathSync(source);
   const data = path.resolve(dataDir);
   if (data === src || data.startsWith(src + path.sep) || src.startsWith(data + path.sep)) {
@@ -62,7 +49,7 @@ export function importFolder(source, dataDir, { dry = false, folderTags = false,
       // In Obsidian the title lives in the filename: add an H1 so [[links]] continue to resolve.
       const title = parseNote(body).title;
       const sameTitle = safeName(title).toLowerCase() === safeName(name).toLowerCase()
-        || (!title && LEGACY_UNTITLED_NAMES.has(safeName(name).toLowerCase()));
+        || (!title && safeName(name).toLowerCase() === 'untitled');
       const bearTitle = /^\s*# \S/.test(body) && inBundle;
       if (!sameTitle && !bearTitle) body = `# ${name}\n\n${body.trimStart()}`;
 
@@ -90,17 +77,12 @@ export function importFolder(source, dataDir, { dry = false, folderTags = false,
           return p ? `${bang}[${alt}](${p})` : all;
         });
 
-      const has = new Set(parseNote(body).tags.map((t) => t.toLowerCase()));
-      const add = listValue(yaml, 'tags?').filter((t) => !has.has(t.toLowerCase())).map((t) => (/\s/.test(t) ? `#${t}#` : `#${t}`));
-      const folder = folderTags ? folderTag(path.dirname(rel)) : '';
-      if (folder && !has.has(folder.replace(/^#|#$/g, '').toLowerCase())) add.push(folder);
-      if (add.length) body = `${body.trimEnd()}\n\n${add.join(' ')}\n`;
-
       const date = (k) => Date.parse(new RegExp(`^${k}:\\s*["']?([^"'\\n]+)`, 'mi').exec(yaml)?.[1] ?? '') || undefined;
       const updated = Math.round(st.mtimeMs);
       const created = date('created') ?? date('date') ?? Math.round(Math.min(st.birthtimeMs || updated, updated));
       if (!dry) {
-        const to = freePath(store.notesDir, safeName(parseNote(body).title), '.md');
+        const folder = flat ? '' : targetFolder(path.dirname(rel));
+        const to = freePath(store.folderDir(folder), safeName(parseNote(body).title), '.md');
         writeAtomic(to, serializeFile({ id, created, updated, extra: yaml }, body));
       }
       existing.add(id);
@@ -112,12 +94,9 @@ export function importFolder(source, dataDir, { dry = false, folderTags = false,
   // Files not referenced by any note are collected into an index note when --all-files is set.
   const loose = allFiles ? files.filter((f) => !/\.(md|markdown|json|canvas|textpack|bear2bk|zip)$/i.test(f) && !used.has(fs.realpathSync(f))) : [];
   report.unlinked = loose.length;
-  const looseKey = loose.map((f) => path.relative(src, f)).join('\0');
-  const looseId = 'i' + sha(looseKey, 24);
-  const legacyLooseId = 'i' + sha('Файлы без заметок\0' + looseKey, 24);
+  const looseId = 'i' + sha(loose.map((f) => path.relative(src, f)).join('\0'), 24);
   const hasLooseAlready = existing.has(looseId)
-    || existing.has(legacyLooseId)
-    || existingList.some((n) => LEGACY_LOOSE_TITLES.has(n.title) && n.id.startsWith('i') && n.folder === '');
+    || existingList.some((n) => n.title === 'Unlinked files' && n.id.startsWith('i') && n.folder === '');
   if (loose.length && !dry && !hasLooseAlready) {
     const groups = new Map();
     for (const f of loose) {
@@ -138,10 +117,10 @@ export function importFolder(source, dataDir, { dry = false, folderTags = false,
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const dry = args.includes('--dry');
-  const options = { dry, folderTags: args.includes('--folder-tags'), allFiles: args.includes('--all-files') };
+  const options = { dry, flat: args.includes('--flat'), allFiles: args.includes('--all-files') };
   const source = args.find((a) => !a.startsWith('--'));
   if (!source || !fs.existsSync(source)) {
-    console.error('Usage: npm run import -- "/path/to/folder" [--dry] [--folder-tags] [--all-files]');
+    console.error('Usage: npm run import -- "/path/to/folder" [--dry] [--flat] [--all-files]');
     process.exit(1);
   }
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
